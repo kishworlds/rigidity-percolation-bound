@@ -12,6 +12,7 @@ A. E. Holroyd, *Existence and uniqueness of infinite components in generic rigid
 literature. The bound is far from the numerical value, which is about 0.660.
 
 - Author: Kish.
+- Hexagon record: [hexagon:2612.05969v1](https://hexagonmath.org/2612.05969v1)
 - Paper: [`paper/rigidity-percolation-bound.pdf`](paper/rigidity-percolation-bound.pdf) (TeX source:
   [`paper/rigidity-percolation-bound.tex`](paper/rigidity-percolation-bound.tex))
 - Which program gives which number of the paper: [`numbers.md`](numbers.md)
