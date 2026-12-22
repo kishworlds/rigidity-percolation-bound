@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.DS_Store
+._*
+# compiled programs (build them with make, see README)
+code/blocks
+code/cert2
+code/cert3
+code/check4
+code/disjoint
+code/pgtest
+review/v1/rev
+review/v2/chk4
+review/v2/chk4_mut
+review/v3/replay
+review/v3/replay_mut
+review/v3/small
+review/v3/cube3
+# outputs of make check, review3, certificate and montecarlo
+out/
+# LaTeX by-products
+paper/*.aux
+paper/*.log
+paper/*.out

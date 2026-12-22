@@ -1,0 +1,25 @@
+L=3: classes 49 cylinders 26292
+L=3: polynomial from cylinder table equals poly_B3.txt: True
+L=3: lowest degree 29 highest degree 43 number of nonzero coefficients 14
+L=3: sum of coefficients (pi_3(1)) = 1
+L=3: smallest number of open bonds in a good cylinder 29 ; cylinder with no closed bond: o = [33]
+L=3: pi_3(9761/10000) = 0.8459205695 > 8457/10000 | > 77/100
+L=3: pi_3(9760/10000) = 0.8452310196 <= 8457/10000 | > 77/100
+L=3: pi_3(9654/10000) = 0.7703955939 <= 8457/10000 | > 77/100
+L=3: pi_3(9653/10000) = 0.7696752371 <= 8457/10000 | <= 77/100
+L=3: pi_3(p) = 0.8457 at p in (0.9760680071556727, 0.9760680071556816)
+L=3: pi_3(p) = 0.77   at p in (0.9653450797397545, 0.9653450797397636)
+L=4: classes 121 cylinders 18049990
+L=4: smallest number of open bonds in a good cylinder 43 ; largest number of closed bonds 6 ; cylinder with no closed bond: o = [53]
+L=4: LB_4(p) = 0.8457 at p in (0.942540924474597, 0.9425409244839102)
+L=4: LB_4(p) = 0.77   at p in (0.9329187120310962, 0.9329187120404094)
+MC design B L=3: estimate crosses 0.77 at p~0.965, crosses 0.8457 at p~0.976
+MC design B L=4: estimate crosses 0.77 at p~0.912, crosses 0.8457 at p~0.928
+MC design B L=6: estimate crosses 0.77 at p~0.842, crosses 0.8457 at p~0.855
+MC design B L=8: estimate crosses 0.77 at p~0.799, crosses 0.8457 at p~0.815
+MC design B L=12: estimate crosses 0.77 at p~0.757, crosses 0.8457 at p~0.767
+MC design B L=16: estimate crosses 0.77 at p~0.735, crosses 0.8457 at p~0.741
+MC design B L=24: estimate crosses 0.77 at p~0.710, crosses 0.8457 at p~0.716
+MC design B L=32: estimate crosses 0.77 at p~0.699, crosses 0.8457 at p~0.704
+geometry L=3: bonds 54, lattice points 28, met by a bond 27, max degree on top/right sides 2, degree of corner (2L,L) 0
+geometry L=4: bonds 96, lattice points 45, met by a bond 44, max degree on top/right sides 2, degree of corner (2L,L) 0

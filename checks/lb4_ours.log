@@ -1,0 +1,8 @@
+121 (o,c) classes, 18049990 cylinders
+LB(0.9426) = 0.8461187184   > 0.77: True   > 0.8457: True
+LB(0.9425) = 0.8454095775   > 0.77: True   > 0.8457: False
+LB(0.933) = 0.7706961065   > 0.77: True   > 0.8457: False
+LB(0.9329) = 0.7698396395   > 0.77: False   > 0.8457: False
+LB(0.94) = 0.8271253637   > 0.77: True   > 0.8457: False
+smallest k/10^4 in [0.9,1] with LB > 0.77 (confirmed exactly): 0.933  LB = 0.7706961065
+smallest k/10^4 in [0.9,1] with LB > 0.8457 (confirmed exactly): 0.9426  LB = 0.8461187184

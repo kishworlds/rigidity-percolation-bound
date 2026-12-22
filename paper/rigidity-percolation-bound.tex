@@ -1,0 +1,562 @@
+\documentclass[11pt]{amsart}
+% Programs, certificates and outputs: the repository \codeurl.
+% numbers.md in the root of the repository names, for every number in this paper, the program and output that print it.
+%   tectonic rigidity-percolation-bound.tex
+\usepackage[T1]{fontenc}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={An explicit upper bound for the rigidity percolation threshold of the triangular lattice},pdfauthor={Kish.}}
+\emergencystretch=1.5em
+\urlstyle{same}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Pp}{\mathbb{P}_p}
+\newcommand{\prig}{p_c^{\mathrm{rig}}}
+\newcommand{\Own}{\mathrm{Own}}
+\newcommand{\LB}{\mathrm{LB}}
+\newcommand{\cl}[1]{\langle #1\rangle}
+\newcommand{\codeurl}{\url{https://github.com/kishworlds/rigidity-percolation-bound}}
+
+\title[An explicit upper bound for rigidity percolation]{An explicit upper bound for the rigidity percolation threshold of the triangular lattice}
+\author{Kish.}
+\address{Independent. ORCID: \href{https://orcid.org/0009-0000-6582-2054}{0009-0000-6582-2054}}
+\date{December 22, 2026}
+\subjclass[2020]{Primary 60K35; Secondary 52C25, 82B43}
+\keywords{rigidity percolation, triangular lattice, generic rigidity, $1$-independent percolation, renormalization,
+computer-assisted proof}
+
+\begin{document}
+
+\begin{abstract}
+In generic rigidity percolation on the triangular lattice, each bond is present independently with probability $p$,
+and one asks for an infinite cluster that is rigid as a bar-and-joint framework in generic position. Holroyd (1998)
+proved that the critical probability $\prig$ satisfies $p_c<\prig<1$, where $p_c=2\sin(\pi/18)$ is the connectivity
+threshold; numerically $\prig\approx 0.660$. We prove the explicit bound $\prig<0.9426$. The proof is a one-step renormalization: a block event on two adjacent
+rhombi of side $4$, which glues rigidly across shared rhombi by a planar topological lemma, defines a $1$-independent
+bond percolation model on $\Z^2$, to which we apply the theorem of Balister, Johnston, Savery and Scott that such
+models percolate when every edge is open with probability greater than $0.8457$. The probability of the block event
+is bounded below by an explicit polynomial obtained from a certificate of $18{,}049{,}990$ disjoint cylinder events,
+each checked by two independently written programs.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $\T$ be the triangular lattice, with vertex set $\{a(1,0)+b(\frac12,\frac{\sqrt3}{2}):a,b\in\Z\}$ and an edge (a
+\emph{bond}) between any two vertices at Euclidean distance $1$. In bond percolation with parameter $p$ every bond is
+open independently with probability $p$; write $K$ for the random set of open bonds and $\Pp$ for its law. Following
+Holroyd \cite{Hol98}, a finite graph is \emph{rigid} if its generic embeddings in $\R^2$ admit only rigid motions,
+an infinite graph is rigid if each of its finite subgraphs is contained in a finite rigid subgraph of it, a \emph{rigid
+component} is a maximal rigid subgraph, and the rigidity critical probability is
+\[
+\prig=\prig(\T)=\sup\{p:\ \Pp(K\text{ has an infinite rigid component containing the origin})=0\}
+\]
+(this is $p_r^{(2)}(\T)$ in the notation of \cite{Hol98}). Holroyd proved $\prig<1$ \cite[Theorem~4.1]{Hol98} and
+$p_c<\prig$ \cite[Theorem~7.1]{Hol98}, where $p_c=2\sin(\pi/18)=0.3473\ldots$ is the connectivity threshold of $\T$
+\cite{Wie81}. Numerical estimates place $\prig$ near $0.660$: Jacobs and Thorpe \cite{JT96} found
+$0.66020\pm0.0003$ (the value quoted in \cite{Hol98}), Javerzat and Notarmuzi \cite{JN} report $0.6602741(4)$, and
+Lu, Song, Shi, Li and Deng \cite{LSSLD} report $0.6602778(10)$; the last two estimates differ slightly beyond their
+stated errors.
+
+The proof of $\prig<1$ in \cite{Hol98} is a block argument combined with the domination theorem of Liggett, Schonmann
+and Stacey \cite{LSS} (as stated in \cite[Theorem~4.2]{Hol98}); it shows that a suitable $p<1$ exists but gives no
+value. To our knowledge no explicit upper bound has been published: \cite{Hol98,Hol01}, the survey of
+H\"aggstr\"om and Jonasson \cite[Section~16]{HJ06}, which records $p_c<\prig<1$ and the simulated value, and the
+introduction of \cite{JN}, which says that ``rigorous results are rather scarce'', give none. Our result is:
+
+\begin{theorem}\label{thm:main}
+$\prig(\T)<0.9426$.
+\end{theorem}
+
+The bound is far from the numerical value; its interest is that it is explicit, and that the method has room to
+improve (Remark~\ref{rem:mc}). The proof has three parts. Section~\ref{sec:blocks} defines a block event $E_\ell$ for
+each edge $\ell$ of $\Z^2$, depending only on the bonds of two adjacent rhombi of side $L$; these events form a
+$1$-independent model on $\Z^2$. Section~\ref{sec:glue} proves that the rigid graphs witnessing two events $E_\ell$,
+$E_{\ell'}$ with $\ell\cap\ell'\neq\emptyset$ share at least two vertices, so that an infinite path of the block model
+gives an infinite rigid graph (Section~\ref{sec:renorm}). The comparison theorem of Balister, Johnston, Savery and
+Scott \cite[Theorem~1.3]{BJSS} (theorem numbers of \cite{BJSS} refer to arXiv:2206.12335v2) then gives $\prig\le p$ as soon as $\Pp(E_\ell)>0.8457$, and Section~\ref{sec:comp}
+shows by a certified computation that this holds for $L=4$ and $p=0.9426$. We use \cite{BJSS} as a black box; its
+proof is itself computer-assisted (linear programs solved with Gurobi, with feasibility of the dual solutions
+checked), and ends with the bound $0.8639$ of Balister, Bollob\'as and Walters \cite{BBW}.
+
+With $L=3$ the certified lower bound $\LB_3$ is an explicit polynomial of degree $43$ and gives $\prig\le0.9761$
+(Remark~\ref{rem:L3}). Under a further comparison theorem of K\"ohler-Schindler and Sulser \cite[Theorem~4]{KSS},
+which is available only as a preprint, the same certificate gives $\prig\le0.933$ (Remark~\ref{rem:kss}).
+
+\subsection*{How this proof was found}
+The construction, the proofs, the programs and most of the text were produced by the AI system Claude (Anthropic),
+working under the author's direction.
+
+\subsection*{Computations}
+Section~\ref{sec:comp} rests on a finite computation. A search program decomposes the block event into disjoint cylinder
+events and writes the decomposition to a file (the certificate). Two checking programs, which share no code with the
+search program or with each other, read the certificate, check that every cylinder it calls good lies in the event,
+and count the cylinders; they print the same table. The final inequality is evaluated in exact rational arithmetic, again by two
+separate scripts. Programs, certificates, outputs, and a table giving for each number of this paper the program and
+output that print it: \codeurl. The software used is listed in the Software Declaration at the end.
+
+\section{Rigidity facts}\label{sec:rigidity}
+
+We use the definitions and notation of \cite{Hol98}: a graph is a set of edges, $V(E)$ is its vertex set,
+$\cl{E}$ is the two-dimensional rigidity closure of a finite graph $E$, and $E$ is rigid if and only if
+$\cl{E}=\binom{V(E)}{2}$ \cite[Section~6]{Hol98}. A finite graph $E$ is \emph{independent} if every nonempty
+$F\subseteq E$ satisfies $|F|\le 2|V(F)|-3$. We need three facts from \cite{Hol98}.
+
+\begin{enumerate}
+\item[(R1)] \cite[Proposition~2.4 and Meta-proposition~3.1]{Hol98} If $A,B$ are (possibly infinite) rigid graphs
+  and $|V(A)\cap V(B)|\ge2$, then $A\cup B$ is rigid.
+\item[(R2)] \cite[Theorem~6.3]{Hol98} (from Laman) For finite $E$, $\cl{E}$ consists of $E$ and all pairs $e$ for which
+  some independent $F\subseteq E$ has $F\cup\{e\}$ not independent. Also $\cl{A}\subseteq\cl{B}$ when $A\subseteq B$
+  \cite[Lemma~6.1]{Hol98}.
+\item[(R3)] \cite[Proposition~6.6]{Hol98} If $|V(A)\cap V(B)|\le1$ then
+  $\cl{A\cup B}\subseteq\binom{V(A)}{2}\cup\binom{V(B)}{2}$.
+\end{enumerate}
+
+\begin{lemma}\label{lem:2conn}
+A finite rigid graph $H$ with $|V(H)|\ge3$ is $2$-connected.
+\end{lemma}
+
+\begin{proof}
+If $H$ were disconnected or had a cut vertex, we could write $H=A\cup B$ with $|V(A)\cap V(B)|\le1$ and vertices $x\in V(A)\setminus V(B)$, $y\in V(B)\setminus V(A)$. By
+(R3), $\{x,y\}\notin\cl{H}$, so $H$ is not rigid.
+\end{proof}
+
+The next lemma is how rigidity is certified in Section~\ref{sec:comp}. For a finite graph $H$ with vertex set $W$
+and a map $r\colon W\to\Z^2$, the \emph{rigidity matrix} $M_r(H)$ has a row for each edge $\{x,y\}\in H$, with entries
+$r(x)-r(y)$ in the two columns of $x$, $r(y)-r(x)$ in the two columns of $y$, and $0$ elsewhere.
+
+\begin{lemma}\label{lem:rank}
+Let $H$ be a finite graph with vertex set $W$, $|W|=n\ge2$, let $r\colon W\to\Z^2$ and let $q$ be a prime. If
+$M_r(H)$ has rank $2n-3$ over $\mathbb F_q$, then $H$ is rigid.
+\end{lemma}
+
+\begin{proof}
+Work over $\mathbb F_q$ and write $J(x,y)=(-y,x)$. The vectors $t_1=((1,0))_{v\in W}$, $t_2=((0,1))_{v\in W}$ and
+$t_3=(J r(v))_{v\in W}$ are orthogonal to every row, since
+$(r(x)-r(y))\cdot(Jr(x)-Jr(y))=0$. For $U\subseteq W$ on which $r$ is not constant modulo $q$, the restrictions of
+$t_1,t_2,t_3$ to the columns of $U$ are linearly independent (if $t_3=\alpha t_1+\beta t_2$ on $U$ then $r$ is constant
+on $U$). Choose a set $F\subseteq H$ of $2n-3$ edges whose rows are linearly independent. Let $\emptyset\neq F'\subseteq
+F$. The rows of $F'$ are nonzero, so $r$ is not constant on $V(F')$, and they are supported on the $2|V(F')|$ columns of
+$V(F')$ and orthogonal to three independent vectors there; hence $|F'|\le2|V(F')|-3$. So $F$ is independent. If
+$|V(F)|<n$ then $|F|=2n-3>2|V(F)|-3$, which is impossible; so $V(F)=W$. For any pair $e=\{x,y\}\subseteq W$ not in
+$F$, the graph $F\cup\{e\}$ has $2n-2$ edges on $n$ vertices, so it is not independent, and (R2) gives $e\in\cl{F}$.
+Thus $\cl{F}=\binom W2$, and $\cl{H}\supseteq\cl{F}$ by (R2), so $H$ is rigid.
+\end{proof}
+
+\section{The block events}\label{sec:blocks}
+
+We use the coordinates $(a,b)\in\Z^2$ of the vertex $a(1,0)+b(\frac12,\frac{\sqrt3}2)$. The neighbours of $(a,b)$
+are $(a,b)\pm(1,0)$, $(a,b)\pm(0,1)$, $(a,b)\pm(1,-1)$. Every bond is of exactly one of the forms
+\[
+\{(a,b),(a+1,b)\},\qquad \{(a,b),(a,b+1)\},\qquad \{(a+1,b),(a,b+1)\}
+\]
+(horizontal, vertical, diagonal), and we call $(a,b)$ its \emph{base}. Thus each bond has exactly one base. The map
+$\sigma(a,b)=(b,a)$ is an automorphism of $\T$; it exchanges horizontal and vertical bonds, maps diagonal bonds to
+diagonal bonds, and maps the base of a bond to the base of its image.
+
+Fix an integer $L\ge2$. To avoid confusion with bonds of $\T$, we call the vertices of $\Z^2$ \emph{sites} and its
+edges \emph{links}. For a site $z=(i,j)$ let
+\begin{gather*}
+S_z=[iL,(i+1)L]\times[jL,(j+1)L],\\
+\Own(z)=\{\text{bonds with base in }\{iL,\dots,(i+1)L-1\}\times\{jL,\dots,(j+1)L-1\}\}.
+\end{gather*}
+We call $S_z$ a \emph{square}; in the plane it is a closed rhombus. The sets $\Own(z)$, $z\in\Z^2$, partition the
+bonds of $\T$, each has $3L^2$ bonds, and every bond of $\Own(z)$ has both endpoints in $S_z$. For a link
+$\ell=\{z,z'\}$ put $Q_\ell=S_z\cup S_{z'}$ (a closed parallelogram) and $\Own(\ell)=\Own(z)\cup\Own(z')$, which has
+$6L^2$ bonds. The link $\ell$ is \emph{horizontal} if $z'-z=\pm(1,0)$ and \emph{vertical} otherwise.
+
+A \emph{path} in $\T$ is a sequence of distinct vertices in which consecutive vertices are joined by a bond, together
+with these bonds; in particular a path passes through each of its vertices once.
+For a square $S=[a_0,a_0+L]\times[b_0,b_0+L]$, an \emph{H-crossing} of $S$ is a path in $\T$ whose vertices all lie in
+$[a_0,a_0+L]\times[b_0+1,b_0+L-1]$, whose first vertex has $a=a_0$ and whose last vertex has $a=a_0+L$. A
+\emph{V-crossing} of $S$ is a path whose vertices all lie in $[a_0+1,a_0+L-1]\times[b_0,b_0+L]$, whose first vertex
+has $b=b_0$ and whose last vertex has $b=b_0+L$. Note the margins: an H-crossing avoids the bottom and top rows of $S$,
+a V-crossing avoids its left and right columns (Figure~\ref{fig:block}).
+
+\begin{definition}\label{def:event}
+For a link $\ell=\{z,z'\}$, let $E_\ell$ be the event that there is a finite rigid graph $H\subseteq K\cap\Own(\ell)$
+that contains an H-crossing and a V-crossing of $S_z$ and an H-crossing and a V-crossing of $S_{z'}$. Such an $H$ is
+a \emph{witness} for $E_\ell$. Let $\pi_L(p)=\Pp(E_\ell)$.
+\end{definition}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x={(0.62cm,0cm)},y={(0.31cm,0.537cm)}]
+  \fill[blue!12] (0,1)--(4,1)--(4,3)--(0,3)--cycle;
+  \fill[red!14] (1,0)--(3,0)--(3,4)--(1,4)--cycle;
+  \foreach \a in {0,...,7} \foreach \b in {0,...,3} {
+    \draw[black!55] (\a,\b)--(\a+1,\b);
+    \draw[black!55] (\a,\b)--(\a,\b+1);
+    \draw[black!55] (\a+1,\b)--(\a,\b+1);
+  }
+  \draw[thick] (0,4)--(0,0)--(8,0);
+  \draw[thick] (4,0)--(4,4);
+  \draw[black!55,densely dashed] (0,4)--(8,4)--(8,0);
+  \fill (8,4) circle (1.8pt);
+  \node at (2,-0.75) {$S_z$};
+  \node at (6,-0.75) {$S_{z'}$};
+\end{tikzpicture}
+\caption{The block $Q_\ell$ of a horizontal link $\ell=\{z,z'\}$ for $L=4$. Solid: the $96$ bonds of
+$\Own(\ell)$ (thick: on the bottom and left sides of $S_z$ and $S_{z'}$); dashed: bonds on the top and right sides of
+$Q_\ell$, which belong to other squares. Shaded in $S_z$: the
+region of H-crossings (blue) and of V-crossings (red). The corner vertex $(2L,L)$ (dot) meets no bond of
+$\Own(\ell)$.}\label{fig:block}
+\end{figure}
+
+\begin{lemma}\label{lem:model}
+\textup{(i)} $E_\ell$ is an increasing event that depends only on the bonds in $\Own(\ell)$.
+\textup{(ii)} $\pi_L(p)$ does not depend on $\ell$.
+\textup{(iii)} The random set of links $\{\ell:E_\ell\text{ occurs}\}$ is a $1$-independent bond percolation model on
+$\Z^2$ in the sense of \cite{BJSS}: if $\mathcal S_1,\mathcal S_2$ are sets of links such that no link of
+$\mathcal S_1$ shares a site with a link of $\mathcal S_2$, then $(1_{E_\ell})_{\ell\in\mathcal S_1}$ and
+$(1_{E_\ell})_{\ell\in\mathcal S_2}$ are independent.
+\textup{(iv)} This model is positively associated.
+\end{lemma}
+
+\begin{proof}
+(i) is clear from the definition (a witness stays a witness when bonds are added). (ii) Translations by
+$L\Z^2$ and the automorphism $\sigma$ preserve $\Pp$, rigidity, the sets $\Own(\cdot)$ and squares, and map H-crossings
+to H-crossings (translations) or H-crossings to V-crossings and back ($\sigma$); every link is mapped to a fixed
+horizontal link by such a map. (iii) The events $E_\ell$, $\ell\in\mathcal S_i$, depend only on the bonds in
+$\bigcup\{\Own(z):z\text{ a site of a link of }\mathcal S_i\}$, and these two sets of bonds are disjoint. (iv) Each
+$1_{E_\ell}$ is an increasing function of independent bonds, so by the Harris--FKG inequality the law of
+$(1_{E_\ell})_\ell$ is positively associated.
+\end{proof}
+
+\section{The gluing lemma}\label{sec:glue}
+
+We now use the standard embedding of $\T$ in the plane, in which each bond is a closed segment of length $1$; two
+distinct bonds meet at most in a common endpoint. A path or a finite graph is identified with the union of its bonds.
+We use two facts from Maehara's note \cite{Mae84}.
+
+\smallskip\noindent\textbf{Crossing fact} \cite[Lemma~2]{Mae84}. \emph{If $R$ is a closed parallelogram, a continuous
+path in $R$ from its left side to its right side meets every continuous path in $R$ from its bottom side to its top
+side.} (Maehara states this for a closed rectangle; apply an affine map. The paths need not be simple.)
+
+\smallskip\noindent\textbf{Jordan curve theorem} \cite{Mae84}. \emph{The complement in $\R^2$ of a Jordan curve $J$
+consists of two components, each of which has $J$ as its boundary.}
+
+\begin{lemma}[Gluing]\label{lem:glue}
+Let $\ell\neq\ell'$ be links with a common site $u$, and let $H$, $H'$ be witnesses for $E_\ell$ and $E_{\ell'}$. Then
+$|V(H)\cap V(H')|\ge2$.
+\end{lemma}
+
+\begin{proof}
+Applying $\sigma$ if necessary, we may assume that $\ell$ is horizontal; $\ell'$ is arbitrary. Write
+$S=S_u=[a_0,a_0+L]\times[b_0,b_0+L]$. Let $P_A\subseteq H$ be an H-crossing of $S$, and $P_B\subseteq H'$ a V-crossing
+of $S$ (it exists because $S$ is one of the two squares of $\ell'$, and a witness contains crossings of both kinds in
+both squares; this is why Definition~\ref{def:event} asks for all four). Since $\ell$ is horizontal,
+$Q_\ell=[a_0',a_0'+2L]\times[b_0,b_0+L]$ with $a_0'\in\{a_0-L,a_0\}$, so the bottom and top sides of $S$ lie on the
+boundary of $Q_\ell$. We show $|V(H)\cap V(P_B)|\ge2$; suppose instead that $|V(H)\cap V(P_B)|\le1$.
+
+\emph{Step 1: a single common point.} $P_A$ joins the left and right sides of $S$ and $P_B$ joins its bottom and top,
+so they meet. A common point is a common vertex or lies on a common bond, and a common bond would give two common
+vertices. Hence $V(P_A)\cap V(P_B)=V(H)\cap V(P_B)=\{w\}$ for a vertex $w$, and by the same argument $P_B\cap H=\{w\}$
+as sets of points.
+
+\emph{Step 2: $w$ is an inner vertex of both paths.} As $w\in P_B$, $a_0<a(w)<a_0+L$, while the end vertices of $P_A$
+have $a\in\{a_0,a_0+L\}$; so $P_A$ has two bonds $\alpha_1,\alpha_2$ at $w$. As $w\in P_A$, $b_0<b(w)<b_0+L$; so $P_B$
+has two bonds at $w$: $\beta_1$, on the side of its first vertex $z_1$ (with $b(z_1)=b_0$), and $\beta_2$, on the side
+of its last vertex $z_2$. In particular $w$ lies in the interior of $S$, and no $\beta_i$ is a bond of $H$ (it would
+give a second vertex of $H$ on $P_B$). Choose $\varepsilon>0$ smaller than the distance from $w$ to the boundary of $S$
+and to every bond not containing $w$, and let $B$ be the open disc of radius $\varepsilon$ about $w$.
+
+\emph{Step 3: $\beta_1$ and $\beta_2$ are separated by $\alpha_1\cup\alpha_2$.} $B\setminus(\alpha_1\cup\alpha_2)$ has
+two components (open circular sectors). Suppose $\beta_1\cap B$ and $\beta_2\cap B$ meet the same component $\Sigma$,
+at points $y_1,y_2$. Replace the part of $P_B$ between $y_1$ and $y_2$ (which passes through $w$) by a polygonal arc
+in $\Sigma$. The resulting curve lies in $S$ and joins its bottom and top. It is disjoint from $P_A$: the remaining
+parts of $P_B$ do not contain $w$ and $P_B\cap P_A=\{w\}$, and $\Sigma\cap P_A=\emptyset$ by the choice of
+$\varepsilon$. This contradicts the crossing fact.
+
+\emph{Step 4: $P_B\setminus\{w\}$ lies in the unbounded face of $H$.} Let $F_\infty$ be the unbounded component of
+$\R^2\setminus H$. Since $H\subseteq Q_\ell$ and $\R^2\setminus Q_\ell$ is connected and unbounded,
+$\R^2\setminus Q_\ell\subseteq F_\infty$. The vertex $z_1$ is not in $H$ (it would be a second common vertex, as
+$b(z_1)<b(w)$), and it lies on the boundary of $Q_\ell$; a small disc about $z_1$ misses the closed set $H$ and meets
+$\R^2\setminus Q_\ell$, so $z_1\in F_\infty$. The part of $P_B$ from $z_1$ to $w$, with $w$ removed, is connected,
+misses $H$ (Step 1) and contains $z_1$, so it lies in $F_\infty$. The same holds for the part from $w$ to $z_2$. In
+particular $\beta_1\cap B\setminus\{w\}$ and $\beta_2\cap B\setminus\{w\}$ lie in $F_\infty$.
+
+\emph{Step 5: contradiction.} $H$ is rigid and contains $P_A$, which has at least $L+1\ge3$ vertices, so $H$ is
+$2$-connected by Lemma~\ref{lem:2conn}. The bonds of $H$ at $w$ cut $B$ into open sectors; each sector misses $H$ and
+so lies in one face of $H$. The radii $\beta_1\cap B$ and $\beta_2\cap B$ are not bonds of $H$, so they lie in sectors
+$\Sigma_1,\Sigma_2$, and $\Sigma_1\neq\Sigma_2$ by Step 3, since $\alpha_1,\alpha_2$ are bonds of $H$ at $w$. By
+Step 4, $\Sigma_1\cup\Sigma_2\subseteq F_\infty$. Pick $x_i\in\Sigma_i$ and a simple polygonal arc $A\subseteq
+F_\infty$ from $x_1$ to $x_2$. Let $x_1'$ be the last point of $A$ on the segment $[w,x_1]$ and $x_2'$ the first point
+of $A$ after $x_1'$ on $[w,x_2]$. Then $\gamma=[w,x_1']\cup A[x_1',x_2']\cup[x_2',w]$ is a simple closed polygon with
+$\gamma\cap H=\{w\}$. Near $w$, $\gamma$ consists of two radii lying in $\Sigma_1$ and $\Sigma_2$, and each of the two
+angular regions between them contains a bond of $H$ at $w$ (because $\Sigma_1\neq\Sigma_2$). By the Jordan curve
+theorem, $\R^2\setminus\gamma$ has exactly two components and $\gamma$ is the boundary of each. Let $D$ be an open disc
+about $w$ so small that $D\setminus\gamma$ is the union of the two open angular regions between the two radii of
+$\gamma$ at $w$. Each region is connected, so it lies in one component; since $w$ is a boundary point of both
+components, both meet $D$, so the two regions lie in different components. Hence $H\setminus\{w\}$ meets both
+components of $\R^2\setminus\gamma$. But $H\setminus\{w\}$ is connected, since the graph $H-w$ is connected
+and every bond of $H$ at $w$ is attached to it at its other end, and it misses $\gamma$. This is a contradiction.
+
+Hence $|V(H)\cap V(H')|\ge|V(H)\cap V(P_B)|\ge2$.
+\end{proof}
+
+\begin{remark}
+The margins in the definition of crossings are used in Step~2: they make $w$ an inner vertex of both paths. The
+orientation of $\ell$ is used in Step~4: the end vertices of $P_B$ must lie on the boundary of $Q_\ell$. As a sanity
+check (not a proof), an independent program sampled $4{,}000$ configurations of the bonds owned by a square and its
+four neighbours, for $L=4$ and $p$ drawn from $\{0.75,0.80,0.85,0.90,0.95\}$ (pseudo-random seed $20261205$; rigidity
+by rank modulo $2^{61}-1$). In all $7{,}816$ cases of two links through the middle square whose events both occurred,
+the rigid components realizing the two events shared at least $12$ vertices.
+\end{remark}
+
+\section{From blocks to rigidity percolation}\label{sec:renorm}
+
+\begin{proposition}\label{prop:renorm}
+If $\pi_L(p)>0.8457$ for some $L\ge2$, then $\prig\le p$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:model}, the links $\ell$ with $E_\ell$ form a $1$-independent bond percolation model on $\Z^2$ in
+which each link is open with probability $\pi_L(p)>0.8457$. By \cite[Theorem~1.3]{BJSS}, $p_{\max}(\Z^2)\le0.8457$,
+where $p_{\max}(\Z^2)$ is the supremum of those $q$ for which some $1$-independent model on $\Z^2$ with every edge open
+with probability at least $q$ does not percolate; so our model percolates: with positive probability there is an
+infinite open component. We use only this, which is the definition of `percolates' in \cite{BJSS}, and not that a
+given site lies in an infinite open component with positive probability; the passage to the origin below uses the
+translation invariance of $\Pp$, not of the block model. On that event there is an infinite self-avoiding path of open links $\ell_1,\ell_2,\dots$,
+consecutive links sharing a site. Choose a witness $H_i$ for each $E_{\ell_i}$. By Lemma~\ref{lem:glue},
+$|V(H_i)\cap V(H_{i+1})|\ge2$, so by (R1) and induction $U_n=H_1\cup\dots\cup H_n$ is rigid for every $n$, and
+$U=\bigcup_nU_n$ is rigid, because every finite subgraph of $U$ lies in some $U_n$. $U$ is infinite: the path visits
+infinitely many squares, $H_i$ has vertices in each square of $\ell_i$, and a vertex lies in at most four squares.
+The union of all rigid subgraphs of $K$ containing $U$ is rigid: any finitely many of them pairwise share $V(U)$, so
+their union is rigid by (R1) and induction, and a finite subgraph of the union lies in the union of finitely many of
+them, hence in a finite rigid subgraph of that rigid union, which is a finite rigid subgraph of the whole union. So it
+is an infinite rigid component of $K$. Hence $\Pp(K$ has an infinite rigid component$)>0$; by countable
+additivity some vertex $x$ lies in an infinite rigid component with positive probability, and by translation
+invariance so does the origin. As this probability is nondecreasing in $p$ \cite[Section~4]{Hol98}, $\prig\le p$.
+\end{proof}
+
+\section{The computer-assisted bound}\label{sec:comp}
+
+\subsection{Cylinder certificates}
+Let $\mathcal B$ be a finite set of bonds and $E$ an increasing event depending only on the bonds in $\mathcal B$. For
+disjoint $O,C\subseteq\mathcal B$ let $[O,C]$ be the cylinder event that all bonds of $O$ are open and all bonds of $C$
+are closed; its probability is $p^{|O|}(1-p)^{|C|}$. A \emph{certificate} is a finite rooted tree whose nodes are
+labelled by pairs $(O,C)$, the root by $(\emptyset,\emptyset)$, in which every node is a leaf or is \emph{good}. A good
+node $(O,C)$ carries distinct bonds $w_1,\dots,w_k\in\mathcal B\setminus(O\cup C)$ with $[O\cup\{w_1,\dots,w_k\},C]
+\subseteq E$, and its children are $(O\cup\{w_1,\dots,w_{i-1}\},\,C\cup\{w_i\})$, $i=1,\dots,k$.
+
+\begin{lemma}\label{lem:cyl}
+For a certificate, the cylinders $[O\cup\{w_1,\dots,w_k\},C]$ of its good nodes are pairwise disjoint and contained in
+$E$. Hence, if $N_{o,c}$ is the number of good nodes with $|O|+k=o$ and $|C|=c$, then for every $p\in[0,1]$
+\[
+\Pp(E)\ \ge\ \LB(p):=\sum_{o,c}N_{o,c}\,p^o(1-p)^c .
+\]
+\end{lemma}
+
+\begin{proof}
+Every node's cylinder $[O,C]$ contains those of its children and its own good cylinder. The good cylinder has all
+$w_i$ open; the $i$-th child has $w_i$ closed and, for $j>i$, the $j$-th child has $w_i$ open. So the good cylinder of
+a node and the cylinders of its children are pairwise disjoint, and the claim follows by induction on the tree.
+\end{proof}
+
+For $E=E_\ell$ with $\ell$ horizontal and $\mathcal B=\Own(\ell)$, each good node of our certificates also carries a
+vertex set $W$, and the inclusion $[O\cup\{w_1,\dots,w_k\},C]\subseteq E_\ell$ is certified by checking that the graph
+$H$ of bonds of $O\cup\{w_1,\dots,w_k\}$ with both ends in $W$ is rigid and contains the four crossings: then $H$ is a
+witness in every configuration of the cylinder. The certificate is produced by a recursive search: at a node, if
+$E_\ell$ fails when all undecided bonds are open, the node is a leaf; otherwise the witness bonds $w_1,\dots,w_k$ are a
+greedily minimized set of undecided bonds inside a rigid component that realizes the event. Nodes whose cylinder has
+probability below a cutoff at a reference value $p_0$ are left as leaves. The search affects only which certificate is
+produced, not its validity, and leaves (including those cut off) contribute nothing to $\LB$.
+
+\subsection{\texorpdfstring{The certificate for $L=4$}{The certificate for L=4}}
+For $L=4$, $\Own(\ell)$ has $96$ bonds on the $45$ lattice points of $Q_\ell$. The search with $p_0=0.94$ and cutoff
+$3\cdot10^{-9}$ produced a tree with $284{,}150{,}620$ nodes, of which $18{,}049{,}990$ are good, $1{,}647{,}444$ are
+leaves at which the event fails, and $264{,}453{,}186$ were cut off. The tree is stored as a compressed stream of
+$43$~MB (SHA-256 \texttt{8dad810c\allowbreak 180142a1\allowbreak 854252dd\allowbreak 5d2b9808\allowbreak
+9d2f2e45\allowbreak 94334fd2\allowbreak c53cd133\allowbreak ab403ff3}). The root is good with $53$ witness bonds; the
+table $(N_{o,c})$ has $121$ nonzero entries, with $43\le o\le67$ and $0\le c\le6$, and is reproduced in
+Appendix~\ref{app:table}.
+
+The certificate was checked by two programs, each of which rebuilds the geometry of $Q_\ell$ itself, replays the tree
+from the stream (so that the disjointness in Lemma~\ref{lem:cyl} holds by construction), checks at every good node
+that the $w_i$ are distinct and undecided, and checks that the graph $H$ above contains the four crossings
+(breadth-first search inside the strips) and is rigid. They differ in how rigidity is checked:
+\begin{itemize}
+\item the first computes the rank of $M_r(H)$ modulo the prime $2^{31}-1$ at fixed pseudo-random integer points $r$
+  and requires rank $2|W|-3$; by Lemma~\ref{lem:rank} this proves rigidity;
+\item the second, written without reading the code of the first checker or of the search (beyond the description of
+  the file format), runs its own $(2,3)$-pebble game, a standard algorithm for independence in the sense of
+  Section~\ref{sec:rigidity} \cite{LS08}, and requires an independent set of $2|W|-3$ bonds of $H$, which proves
+  rigidity as in the last part of the proof of Lemma~\ref{lem:rank}. The index convention of the file (the order
+  in which it numbers the lattice points and the bonds of $Q_\ell$) was determined by the second checker itself, by
+  trying $48$ candidate conventions; every candidate is a bijection onto the lattice points and the bonds of
+  $\Own(\ell)$, the event $E_\ell$ is defined geometrically, and $\LB$ depends only on the counts $N_{o,c}$, so this
+  choice does not affect validity. As tests
+  of the checker itself, a variant that deletes one witness bond rejected each of the first $200{,}000$ good nodes, and
+  the first $20{,}000$ good nodes were also confirmed by rank modulo $2^{61}-1$.
+\end{itemize}
+Both checkers accepted all $18{,}049{,}990$ good nodes and printed the same table $(N_{o,c})$ as the search.
+
+\begin{proposition}\label{prop:comp}
+For $L=4$ and every $p\in[0,1]$, $\pi_4(p)\ge\LB_4(p):=\sum_{o,c}N_{o,c}\,p^o(1-p)^c$ with $(N_{o,c})$ as in
+Table~\ref{tab:N}. Moreover $\LB_4(9426/10000)=0.84611871\ldots>8457/10000$.
+\end{proposition}
+
+\begin{proof}
+The first statement is Lemma~\ref{lem:cyl} applied to the checked certificate. The value of $\LB_4$ at the rational
+point $9426/10000$ was computed exactly in rational arithmetic by two separate scripts from the tables printed by the
+two checkers.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Proposition~\ref{prop:comp}, $\LB_4(0.9426)>0.8457$. Since $\LB_4$ is a polynomial, hence continuous, there is
+$p<0.9426$ with $\LB_4(p)>0.8457$; then $\pi_4(p)\ge\LB_4(p)>0.8457$, and Proposition~\ref{prop:renorm} gives
+$\prig\le p<0.9426$.
+\end{proof}
+
+At $p=9425/10000$ the certificate does not suffice: $\LB_4(9425/10000)=0.84540957\ldots<0.8457$. ($\LB_4$ is only a
+lower bound for $\pi_4$; see Remark~\ref{rem:mc}.)
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{remark}[$L=3$]\label{rem:L3}
+For $L=3$ ($54$ bonds, $27$ of the $28$ lattice points of $Q_\ell$ being met by them; the corner $(2L,L)$ never is)
+the search ran to completion with no cutoff. It has $26{,}292$ good nodes, and
+\[
+\LB_3(p)=4p^{29}+280p^{31}-466p^{32}+2127p^{33}-5528p^{34}+6287p^{35}-5299p^{36}+5839p^{37}-13050p^{38}
+\]
+\[
+\qquad\qquad+21902p^{39}-11213p^{40}-8902p^{41}+11077p^{42}-3057p^{43},
+\]
+with $\LB_3(1)=1$. The good nodes were checked by a separate program (rigidity by rank modulo $2^{61}-1$, crossings by
+breadth-first search), and their pairwise disjointness by a third. $\LB_3(9761/10000)=0.84592056\ldots>0.8457$, so
+$\prig\le0.9761$ by the argument above. Since the search was complete, $\LB_3=\pi_3$ provided its decisions at the
+leaves are correct; these are not part of the certificate. An independent program, with its own pebble game and a
+different decomposition ($44{,}763$ good and $529{,}071$ failing cylinders), found good and failing parts summing to $1$
+identically, and the same polynomial for the good part.
+\end{remark}
+
+\begin{remark}[A conditional bound]\label{rem:kss}
+K\"ohler-Schindler and Sulser \cite[Theorem~4]{KSS} prove $p_a^+(\Z^2)\le0.77$: every positively associated,
+$1$-independent bond percolation model on $\Z^2$ with all marginals at least $p>0.77$ percolates. Our block model is
+positively associated (Lemma~\ref{lem:model}(iv)) and $1$-independent in their sense, and $\LB_4(933/1000)=0.77069610
+\ldots>0.77$, so their theorem would give $\prig\le0.933$ (and $\LB_3(9654/10000)=0.77039559\ldots>0.77$ would give
+$\prig\le0.9654$). We state these bounds only conditionally: we have found \cite{KSS} only as an arXiv preprint
+(version~1), and its upper bound rests on a floating-point computation (survival probabilities of boxes of width $20$)
+whose treatment of rounding is not described; the stated margin there ($0.776$ against $0.77$) makes an error
+unlikely, but we have not checked it.
+\end{remark}
+
+\begin{remark}[Room for improvement; numerical, not a proof]\label{rem:mc}
+$\LB_4$ discards the cut-off cylinders, whose total probability at $p=0.94$ is about $0.102$; a Monte Carlo estimate
+gives $\pi_4(0.94)\approx0.898\pm0.004$ ($20{,}000$ samples, two standard errors), against $\LB_4(0.94)=0.82713$. Interpolating Monte Carlo estimates of
+$\pi_L$, the level $0.8457$ is crossed near $p=0.928$ for $L=4$, $0.855$ for $L=6$, $0.815$ for $L=8$, $0.741$ for
+$L=16$ and $0.704$ for $L=32$. For larger $L$ we expect exact or certified evaluation to need a different algorithm than the
+cylinder search, for instance a transfer-matrix method. The bound is also weakened by the ownership rule: in
+$\Own(\ell)$ the vertices on the top and right sides of $Q_\ell$ have degree at most $2$, and the corner $(2L,L)$
+degree $0$. We have not tried other ownership rules.
+\end{remark}
+
+\subsection*{Acknowledgments}
+This work was carried out with the AI system Claude (Anthropic), which produced the construction, the proofs, the
+computations and most of the text. The author takes full responsibility for the content.
+
+\subsection*{Software Declaration}
+The computations of Section~\ref{sec:comp} and of the remarks used only programs written for this work, in C and in
+Python~3 with its standard library (exact rational arithmetic by the module \texttt{fractions}); no computer algebra
+system, linear-programming solver or other mathematical software was used. The programs are: the search program that
+writes the certificate for $L=4$ and the search for $L=3$ (C); the first checker for $L=4$ (C, rank modulo $2^{31}-1$);
+the second checker for $L=4$ (C, its own pebble game) with its variant that deletes a witness bond, and a spot check
+by rank modulo $2^{61}-1$ (Python); for $L=3$, the checker (Python), the disjointness test (C) and the independent
+recount (C, with a Python script that forms the polynomial); scripts that evaluate $\LB_4$ (two, written separately) and $\LB_3$ in exact rational arithmetic (Python); the Monte Carlo program of
+Remark~\ref{rem:mc} (C); and the sanity check of Lemma~\ref{lem:glue} mentioned after it (Python). The programs,
+the certificates, their outputs and the commands that produce them are in \codeurl.
+
+\clearpage
+\appendix
+\section{\texorpdfstring{The table for $L=4$}{The table for L=4}}\label{app:table}
+
+\begin{table}[H]
+\centering\small
+\caption{$N_{o,c}$, the number of good cylinders of the $L=4$ certificate with $o$ open and $c$ closed bonds (blank:
+$0$). Total $18{,}049{,}990$.}\label{tab:N}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$o\backslash c$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$\\
+\midrule
+43 &  &  &  &  & 2 & 36 & 180 \\
+44 &  &  &  &  & 4 & 77 & 473 \\
+45 &  &  &  & 3 & 68 & 651 & 3\,746 \\
+46 &  &  &  & 6 & 136 & 1\,355 & 8\,730 \\
+47 &  &  & 4 & 120 & 1\,634 & 13\,380 & 67\,342 \\
+48 &  &  & 1 & 51 & 1\,109 & 13\,597 & 89\,334 \\
+49 &  & 3 & 93 & 1\,310 & 12\,106 & 86\,007 & 399\,819 \\
+50 &  &  & 17 & 560 & 8\,797 & 89\,818 & 408\,359 \\
+51 &  & 2 & 96 & 2\,186 & 30\,284 & 289\,288 & 1\,021\,465 \\
+52 &  & 1 & 46 & 1\,107 & 17\,990 & 213\,225 & 810\,872 \\
+53 & 1 & 36 & 657 & 8\,343 & 84\,184 & 715\,947 & 2\,463\,374 \\
+54 &  & 3 & 118 & 2\,390 & 33\,844 & 376\,001 & 1\,183\,814 \\
+55 &  & 6 & 244 & 5\,026 & 70\,603 & 761\,933 & 2\,921\,526 \\
+56 &  &  & 21 & 902 & 19\,550 & 286\,758 & 868\,604 \\
+57 &  & 1 & 49 & 1\,231 & 21\,220 & 281\,671 & 952\,193 \\
+58 &  & 1 & 46 & 1\,091 & 17\,988 & 232\,224 & 800\,257 \\
+59 &  &  & 13 & 572 & 13\,047 & 205\,783 & 779\,951 \\
+60 &  &  & 3 & 181 & 5\,169 & 96\,801 & 343\,487 \\
+61 &  &  & 1 & 92 & 3\,170 & 66\,758 & 299\,308 \\
+62 &  &  & 2 & 97 & 2\,513 & 45\,592 & 181\,755 \\
+63 &  &  & 1 & 56 & 1\,595 & 30\,991 & 126\,322 \\
+64 &  &  &  & 9 & 456 & 11\,745 & 52\,165 \\
+65 &  &  &  & 1 & 170 & 6\,866 & 62\,400 \\
+66 &  &  &  &  & 5 & 612 & 4\,497 \\
+67 &  &  &  &  &  & 116 & 341 \\
+\midrule
+total & 1 & 53 & 1\,412 & 25\,334 & 345\,644 & 3\,827\,232 & 13\,850\,314 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+\bibitem{BBW} P.~Balister, B.~Bollob\'as and M.~Walters, \emph{Continuum percolation with steps in the square or the
+  disc}, Random Structures Algorithms \textbf{26} (2005), no.~4, 392--403.
+\bibitem{BJSS} P.~Balister, T.~Johnston, M.~Savery and A.~Scott, \emph{Improved bounds for $1$-independent percolation
+  on $\Z^n$}, Electron.\ J.\ Probab.\ \textbf{30} (2025), 1--26,
+  \href{https://doi.org/10.1214/25-EJP1341}{doi:10.1214/25-EJP1341}; arXiv:2206.12335v2.
+\bibitem{HJ06} O.~H\"aggstr\"om and J.~Jonasson, \emph{Uniqueness and non-uniqueness in percolation theory}, Probab.\
+  Surv.\ \textbf{3} (2006), 289--344, \href{https://doi.org/10.1214/154957806000000096}{doi:10.1214/154957806000000096}.
+\bibitem{Hol98} A.~E.~Holroyd, \emph{Existence and uniqueness of infinite components in generic rigidity percolation},
+  Ann.\ Appl.\ Probab.\ \textbf{8} (1998), no.~3, 944--973,
+  \href{https://doi.org/10.1214/aoap/1028903458}{doi:10.1214/aoap/1028903458}.
+\bibitem{Hol01} A.~E.~Holroyd, \emph{Rigidity percolation and boundary conditions}, Ann.\ Appl.\ Probab.\ \textbf{11}
+  (2001), no.~4, 1063--1078, \href{https://doi.org/10.1214/aoap/1015345395}{doi:10.1214/aoap/1015345395}.
+\bibitem{JT96} D.~J.~Jacobs and M.~F.~Thorpe, \emph{Generic rigidity percolation in two dimensions}, Phys.\ Rev.\ E
+  \textbf{53} (1996), no.~4, 3682--3693, \href{https://doi.org/10.1103/PhysRevE.53.3682}{doi:10.1103/PhysRevE.53.3682}.
+\bibitem{JN} N.~Javerzat and D.~Notarmuzi, \emph{Fast algorithm for 2D rigidity percolation}, Phys.\ Rev.\ X
+  \textbf{16} (2026), 031032, \href{https://doi.org/10.1103/sv88-j2wj}{doi:10.1103/sv88-j2wj}; arXiv:2507.00741v2.
+\bibitem{KSS} L.~K\"ohler-Schindler and A.~L.~Sulser, \emph{Critical probabilities for positively associated,
+  finite-range dependent percolation models}, arXiv:2405.07345v1, 2024.
+\bibitem{LS08} A.~Lee and I.~Streinu, \emph{Pebble game algorithms and sparse graphs}, Discrete Math.\ \textbf{308}
+  (2008), no.~8, 1425--1437, \href{https://doi.org/10.1016/j.disc.2007.07.104}{doi:10.1016/j.disc.2007.07.104};
+  arXiv:math/0702129.
+\bibitem{LSS} T.~M.~Liggett, R.~H.~Schonmann and A.~M.~Stacey, \emph{Domination by product measures}, Ann.\ Probab.\
+  \textbf{25} (1997), no.~1, 71--95, \href{https://doi.org/10.1214/aop/1024404279}{doi:10.1214/aop/1024404279}.
+\bibitem{LSSLD} M.~Lu, Y.~Song, Q.~Shi, M.~Li and Y.~Deng, \emph{High-precision dynamic Monte Carlo study of rigidity
+  percolation}, arXiv:2601.21399v1, 2026.
+\bibitem{Mae84} R.~Maehara, \emph{The Jordan curve theorem via the Brouwer fixed point theorem}, Amer.\ Math.\ Monthly
+  \textbf{91} (1984), no.~10, 641--643,
+  \href{https://doi.org/10.1080/00029890.1984.11971517}{doi:10.1080/00029890.1984.11971517}.
+\bibitem{Wie81} J.~C.~Wierman, \emph{Bond percolation on honeycomb and triangular lattices}, Adv.\ in Appl.\ Probab.\
+  \textbf{13} (1981), no.~2, 298--313, \href{https://doi.org/10.2307/1426685}{doi:10.2307/1426685}.
+\end{thebibliography}
+
+\end{document}
